@@ -10,7 +10,7 @@ Three edge microservices deployed to Cloudflare's global network for sub-50ms re
 | Export Service | `export.nextcalc.io` | LaTeX to PDF/PNG/SVG | R2 bucket |
 | Rate Limiter | `ratelimit.nextcalc.io` | API quota enforcement | KV namespace |
 
-**Tech**: Hono 4.12, Wrangler 4.67, Zod, TypeScript strict mode
+**Tech**: Hono 4.12.3, Wrangler 4.68.0, Zod, TypeScript strict mode
 
 ---
 
@@ -84,12 +84,34 @@ cd apps/workers/rate-limiter && pnpm dev     # Port 8789
 
 ## Deployment
 
+**Manual:**
 ```bash
-cd apps/workers/cas-service && pnpm deploy
-cd apps/workers/export-service && pnpm deploy
-cd apps/workers/rate-limiter && pnpm deploy
+cd apps/workers/cas-service && pnpm run deploy
+cd apps/workers/export-service && pnpm run deploy
+cd apps/workers/rate-limiter && pnpm run deploy
 ```
+
+**CI/CD:** Push to `apps/workers/**` on `main` triggers `.github/workflows/deploy-workers.yml`. Requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets. Each worker deploys independently (`fail-fast: false`).
+
+> **Note:** Use `pnpm run deploy` (not `pnpm deploy`) — pnpm 11 treats `deploy` as a built-in command.
 
 ## Monitoring
 
 All workers have OpenTelemetry observability enabled in `wrangler.toml`. Monitor via Cloudflare Dashboard > Workers & Pages.
+
+## Security (v1.1.0+)
+
+- **Sanitized error responses**: Workers no longer leak internal `err.message` to clients. All error responses return generic messages with appropriate HTTP status codes.
+- **Timing-safe admin auth**: Admin key comparison uses timing-safe SHA-256 hashing + constant-time XOR comparison to prevent timing attacks.
+- **No information disclosure**: `prettyJSON` middleware removed from all workers to prevent verbose JSON output that could reveal internal structure.
+- **CORS hardening**: Origins validated against `ALLOWED_ORIGINS` environment variable. Requests from unlisted origins are rejected.
+
+## Troubleshooting
+
+Common issues and solutions:
+
+- **`wrangler deploy` fails** -- Verify that `CLOUDFLARE_API_TOKEN` is set (GitHub secret or local env) and that `account_id` in `wrangler.toml` matches your Cloudflare account.
+- **CORS errors in browser** -- Check that the `ALLOWED_ORIGINS` environment variable on the worker includes your frontend domain (e.g., `https://nextcalc.io`). Multiple origins can be comma-separated.
+- **Rate limit false positives** -- Ensure Durable Object bindings are correctly configured in `wrangler.toml`. If bindings are missing, the rate limiter cannot track per-client state.
+- **R2 upload failures (export-service)** -- Confirm the R2 bucket binding name in `wrangler.toml` matches the code. Check that the bucket exists via `wrangler r2 bucket list`.
+- **KV read errors (rate-limiter)** -- Verify the KV namespace ID in `wrangler.toml`. Use `wrangler kv namespace list` to confirm.
