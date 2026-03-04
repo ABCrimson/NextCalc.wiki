@@ -10,7 +10,7 @@ Three edge microservices deployed to Cloudflare's global network for sub-50ms re
 | Export Service | `export.nextcalc.io` | LaTeX to PDF/PNG/SVG | R2 bucket |
 | Rate Limiter | `ratelimit.nextcalc.io` | API quota enforcement | KV namespace |
 
-**Tech**: Hono 4.12.3, Wrangler 4.68.0, Zod, TypeScript strict mode
+**Tech**: Hono 4.12.3, Wrangler 4.69.0, Zod, TypeScript strict mode
 
 ---
 
@@ -91,7 +91,7 @@ cd apps/workers/export-service && pnpm run deploy
 cd apps/workers/rate-limiter && pnpm run deploy
 ```
 
-**CI/CD:** Push to `apps/workers/**` on `main` triggers `.github/workflows/deploy-workers.yml`. Requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets. Each worker deploys independently (`fail-fast: false`).
+**CI/CD:** Push to `apps/workers/**` or `pnpm-lock.yaml` on `main` triggers `.github/workflows/deploy-workers.yml`. Also supports `workflow_dispatch` for manual runs. Requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub secrets. Each worker deploys independently (`fail-fast: false`). Uses `actions/checkout@v6` and `actions/setup-node@v6`.
 
 > **Note:** Use `pnpm run deploy` (not `pnpm deploy`) — pnpm 11 treats `deploy` as a built-in command.
 

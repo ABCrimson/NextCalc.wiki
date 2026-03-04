@@ -2,7 +2,7 @@
 
 **Scientific Calculator & Mathematical Visualization Platform**
 
-> **Current Release: v1.1.3** (March 2, 2026) — [Release Notes](https://github.com/ABCrimson/NextCalc/releases/tag/v1.1.3)
+> **Current Release: v1.2.1** (March 3, 2026) — [Release Notes](https://github.com/ABCrimson/NextCalc/releases/tag/v1.2.1)
 
 [Live Demo](https://nextcalc.io) | [GitHub Repository](https://github.com/ABCrimson/NextCalc) | [Releases](https://github.com/ABCrimson/NextCalc/releases)
 
@@ -23,12 +23,17 @@ NextCalc Pro is a comprehensive scientific calculator and mathematical visualiza
 
 ---
 
-## Latest Updates (v1.1.3)
+## Latest Updates (v1.2.1)
 
-- **Performance audit**: 9 DataLoaders eliminate N+1 queries across all GraphQL resolvers; recursive query complexity analysis prevents abusive deep queries
-- **Security hardening**: IDOR protection on all mutations (ownership validation), timing-safe key comparison in rate-limiter, JWT verification for WebSocket subscriptions via `jose.jwtVerify()`
-- **Type safety**: Zero `as any` in all production code across the entire monorepo; strict `exactOptionalPropertyTypes` enforced
-- **Error sanitization**: Internal server errors are no longer leaked to API clients; structured error codes returned instead
+- **Performance**: Dynamic-import SymbolicPanel (~300KB deferred), CSS `@keyframes` replace Framer Motion animations on `/symbolic` and `/algorithms/transformers`, IntersectionObserver-gated rAF loop, module-level KaTeX cache
+- **CI/CD pipeline fixes**: All 5 jobs now pass (Install, Lint, Typecheck, Build, Test)
+- **54 test failures fixed**: API (15), web (35), export-service (3), rate-limiter (1)
+- **Biome formatting**: 170+ files reformatted (import organization, line wrapping)
+- **New DataLoaders**: `hasUpvoted`, `commentCountByPostId`, `forumPostById`, `commentById` for efficient queries
+- **Redis cache**: Added `invalidateByPrefix` (SCAN-based pattern deletion)
+- **Comprehensive audit**: 78 issues fixed from v1.2.0 (security, performance, code quality)
+- **CI improvements**: `AUTH_SECRET` env var for NextAuth, `actions/checkout@v6` + `actions/setup-node@v6`
+- **Workers deploy**: Triggers on `pnpm-lock.yaml` changes, supports `workflow_dispatch`
 
 ---
 
@@ -63,4 +68,4 @@ NextCalc Pro is a comprehensive scientific calculator and mathematical visualiza
 | Cache | Upstash Redis |
 | Workers | Hono 4.12 on Cloudflare |
 | Build | Turborepo 2.8 |
-| Linting | Biome 2.5.0 |
+| Linting | Biome 2.4 |
